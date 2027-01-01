@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build, Sanitizers, Proofs & CBMC (Linux x86-64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          LEAN_PREFIX="$("$HOME/.elan/bin/lean" --print-prefix)"
+          echo "LEAN_ROOT=$LEAN_PREFIX" >> "$GITHUB_ENV"
+          "$LEAN_PREFIX/bin/lean" --version
+          "$LEAN_PREFIX/bin/lean" --githash
+
+      - name: Build bundler and runner (-Wall -Wextra -Werror)
+        env:
+          CC: gcc
+        run: make all
+
+      - name: Run ASan/UBSan bundler hardening suite (12/12)
+        env:
+          CC: gcc
+        run: make test-asan
+
+      - name: Run transitive staleness, content hashing, large-meta, caller-env & flock GC tests (11/11)
+        run: make test-staleness
+
+      - name: Build and test profile-guided repacker
+        env:
+          CC: gcc
+        run: |
+          "$CC" -std=c11 -O3 -Wall -Wextra -Werror layout/repack.c -o .build/repack
+          python3 -B layout/test_repack.py
+
+      - name: Verify 15 Lean 4 formal proofs (BundleModel.lean)
+        run: make proofs
+
+      - name: Install CBMC
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cbmc
+          cbmc --version
+
+      - name: Run CBMC bounded model checking on src/bundler.c (4/4)
+        run: make cbmc

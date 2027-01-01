@@ -1,0 +1,111 @@
+{
+  "platform": "linux",
+  "incr_save_ms": 9968.9,
+  "incr_size_mib": 228.6,
+  "cli": [
+    {
+      "label": "stock lean Simple",
+      "rc": [
+        0,
+        0,
+        0
+      ],
+      "real_ms": 2495.8,
+      "user_ms": 1730.0,
+      "sys_ms": 750.0,
+      "max_rss_mib": 6743.4,
+      "footprint_mib": 0.0
+    },
+    {
+      "label": "stock lean Profile",
+      "rc": [
+        0,
+        0,
+        0
+      ],
+      "real_ms": 3586.0,
+      "user_ms": 2320.0,
+      "sys_ms": 1220.0,
+      "max_rss_mib": 6750.6,
+      "footprint_mib": 0.0
+    },
+    {
+      "label": "stock --incr-load Simple",
+      "rc": [
+        0,
+        0,
+        0
+      ],
+      "real_ms": 1274.4,
+      "user_ms": 660.0,
+      "sys_ms": 1160.0,
+      "max_rss_mib": 2552.9,
+      "footprint_mib": 0.0
+    },
+    {
+      "label": "stock --incr-load Profile",
+      "rc": [
+        0,
+        0,
+        0
+      ],
+      "real_ms": 442.4,
+      "user_ms": 310.0,
+      "sys_ms": 810.0,
+      "max_rss_mib": 2515.6,
+      "footprint_mib": 0.0
+    },
+    {
+      "label": "compact-priv Simple",
+      "rc": [
+        0,
+        0,
+        0
+      ],
+      "real_ms": 115.7,
+      "user_ms": 70.0,
+      "sys_ms": 40.0,
+      "max_rss_mib": 659.2,
+      "footprint_mib": 0.0
+    },
+    {
+      "label": "compact-priv Profile",
+      "rc": [
+        0,
+        0,
+        0
+      ],
+      "real_ms": 196.9,
+      "user_ms": 120.0,
+      "sys_ms": 40.0,
+      "max_rss_mib": 789.4,
+      "footprint_mib": 0.0
+    }
+  ],
+  "persistent_lsp": {
+    "cold_import_ms": 2946.1,
+    "cold_errors": 0,
+    "worker_rss_mib": 6762.4,
+    "worker_fp_mib": 0.0,
+    "files": {
+      "Simple": {
+        "warm_median_ms": 201.5,
+        "runs_ms": [
+          201.5,
+          201.4,
+          201.5
+        ],
+        "error_runs": 0
+      },
+      "Profile": {
+        "warm_median_ms": 202.1,
+        "runs_ms": [
+          202.1,
+          202.3,
+          201.8
+        ],
+        "error_runs": 0
+      }
+    }
+  }
+}

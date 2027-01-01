@@ -1,0 +1,18 @@
+{
+  "lean": "4.36.0",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "cpu": "AMD Ryzen 9 5950X",
+  "cores": 16,
+  "logical_cpus": 32,
+  "os": "Linux",
+  "kernel": "Linux 7.3",
+  "arch": "x86_64",
+  "page_bytes": 4096,
+  "memtotal_kib": 131812208,
+  "ram_gib": 125.706,
+  "cgroup_limit_gib": 56.0,
+  "vm.max_map_count": 1048576,
+  "python": "3.14.10",
+  "cbmc": "6.11.0",
+  "gnu_time": "1.10"
+}

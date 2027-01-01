@@ -1,0 +1,7 @@
+vm.max_map_count = 1048576
+[COMPACT-TIMING] rc=0 map_ms=0.007253 incr_ms=17.140815 init_ms=44.895723 elab_ms=33.194995 total_ms=106.093040
+[COMPACT-MEM] after_bundle={"rss_mib":96.0,"rss_max_mib":96.0,"pss_mib":93.8,"private_dirty_mib":12.2,"shared_clean_mib":2.2,"vma_count":63}
+[COMPACT-MEM] after_incr={"rss_mib":138.9,"rss_max_mib":141.2,"pss_mib":136.7,"private_dirty_mib":28.2,"shared_clean_mib":2.2,"vma_count":64}
+[COMPACT-MEM] after_init={"rss_mib":516.8,"rss_max_mib":516.8,"pss_mib":514.6,"private_dirty_mib":30.2,"shared_clean_mib":2.3,"vma_count":64}
+[COMPACT-MEM] final={"rss_mib":799.9,"rss_max_mib":799.9,"pss_mib":797.7,"private_dirty_mib":45.2,"shared_clean_mib":2.3,"vma_count":90}
+'QED.remainder' depends on axioms: [propext]

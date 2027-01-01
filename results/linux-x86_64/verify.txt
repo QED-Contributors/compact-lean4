@@ -1,0 +1,43 @@
+=== 1. Corpus Equivalence (30 files vs stock lean 4.36.0) ===
+  [OK]   01_nat_modeq.lean                rc=0
+  [OK]   02_simp_lists.lean               rc=0
+  [OK]   03_simp_algebra.lean             rc=0
+  [OK]   04_ring_poly.lean                rc=0
+  [OK]   05_ring_nf.lean                  rc=0
+  [OK]   06_omega_arith.lean              rc=0
+  [OK]   07_linarith_real.lean            rc=0
+  [OK]   08_nlinarith.lean                rc=0
+  [OK]   09_field_simp.lean               rc=0
+  [OK]   10_norm_num.lean                 rc=0
+  [OK]   11_aesop_logic.lean              rc=0
+  [OK]   12_aesop_sets.lean               rc=0
+  [OK]   13_commring.lean                 rc=0
+  [OK]   14_group_theory.lean             rc=0
+  [OK]   15_linear_algebra.lean           rc=0
+  [OK]   16_analysis_limits.lean          rc=0
+  [OK]   17_analysis_deriv.lean           rc=0
+  [OK]   18_category_theory.lean          rc=0
+  [OK]   19_syntax_macros_notation.lean   rc=0
+  [OK]   20_typeclass_heavy.lean          rc=0
+  [OK]   21_module_public_import.lean     rc=0
+  [OK]   Invalid.lean                     rc=1
+  [OK]   Profile.lean                     rc=0
+  [OK]   Simple.lean                      rc=0
+  [OK]   neg_01_type_mismatch.lean        rc=1
+  [OK]   neg_02_unsolved_goals.lean       rc=1
+  [OK]   neg_03_unknown_ident.lean        rc=1
+  [OK]   neg_04_tactic_fail_omega.lean    rc=1
+  [OK]   neg_05_tactic_fail_ring.lean     rc=1
+  [OK]   neg_06_synth_fail.lean           rc=1
+Corpus: verdict_match=30/30 exact_msg_match=30/30
+=== 2. Bit-Identical .olean & Kernel Replay ===
+  [OLEAN OK] Corpus.lean: 51cf956397d61bec4603c8d29e58a2273901e980ea31165eef1b6f0abacced27 (369416 B)
+  [OLEAN OK] Overlay.lean: 48de95689f9fb0f4f886915f78ab06399ec4c7a762706ddf88512293441eaae9 (142208 B)
+  [EXPORT] checking 30 Corpus theorems with leanexport + leanchecker + lean4lean...
+  [KERNEL OK] leanchecker & lean4lean accepted 30 theorems / 16460 declarations (73698038 B)
+=== 3. Wrapper Fallback ===
+  [FALLBACK OK] non-Mathlib header seamlessly fell back to stock lean
+=== 4. Experimental Fork Isolation ===
+  [FORK OK] batch codes=[0, 1, 0, 0, 1], sibling isolation verified, Overlay.olean exact match
+
+ALL EQUIVALENCE CHECKS PASSED.

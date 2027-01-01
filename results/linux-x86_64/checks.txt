@@ -1,0 +1,67 @@
+bash tests/test_bundler_asan.sh
+  [PASS] valid_priv (rc=0)
+  [PASS] bad_magic (rc=2)
+  [PASS] overflow_data_size (rc=2)
+  [PASS] overlap_ranges (rc=2)
+  [PASS] bad_array_msz_gt_mcap (rc=3)
+  [PASS] bad_mpz_int32_min (rc=3)
+  [PASS] unmatched_ptr (rc=5)
+  [PASS] excluded_nonroot_ref (rc=5)
+  [PASS] excluded_root_in_cr_ok (rc=0)
+  [PASS] excluded_root_other_site_rejected (rc=6)
+  [PASS] unsupported_tag_254 (rc=3)
+  [PASS] overlapping_cli_bases (rc=2)
+ASan/UBSan bundler suite: 12/12 passed.
+
+python3 -B tests/test_staleness.py
+test_atomic_publish_defers_deletion_and_respects_reader_flock (__main__.TransitiveStalenessTests.test_atomic_publish_defers_deletion_and_respects_reader_flock) ... ok
+test_atomic_replace_of_transitive_leaf_caught_by_fast_check (__main__.TransitiveStalenessTests.test_atomic_replace_of_transitive_leaf_caught_by_fast_check) ... ok
+test_bundle_json_stays_tiny_with_1500_transitive_dirs (__main__.TransitiveStalenessTests.test_bundle_json_stays_tiny_with_1500_transitive_dirs) ... ok
+test_caller_env_mismatch_triggers_fallback (__main__.TransitiveStalenessTests.test_caller_env_mismatch_triggers_fallback) ... ok
+test_clean_tree_passes_fast_and_strict (__main__.TransitiveStalenessTests.test_clean_tree_passes_fast_and_strict) ... ok
+test_in_place_edit_of_transitive_leaf_caught_by_strict_check (__main__.TransitiveStalenessTests.test_in_place_edit_of_transitive_leaf_caught_by_strict_check) ... ok
+test_lake_manifest_change_caught_by_fast_check (__main__.TransitiveStalenessTests.test_lake_manifest_change_caught_by_fast_check) ... ok
+test_lean_path_change_caught_by_fast_check (__main__.TransitiveStalenessTests.test_lean_path_change_caught_by_fast_check) ... ok
+test_missing_deps_files_fail_closed (__main__.TransitiveStalenessTests.test_missing_deps_files_fail_closed) ... ok
+test_runner_helper_parses_100kb_bundle_json (__main__.TransitiveStalenessTests.test_runner_helper_parses_100kb_bundle_json) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.095s
+
+OK
+
+bash proofs/check_cbmc.sh
+[CBMC 1/4] harness_arith_and_align...
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux
+** 0 of 806 failed (1 iterations)
+VERIFICATION SUCCESSFUL
+[CBMC 2/4] harness_parse_region_header...
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux
+** 0 of 1532 failed (1 iterations)
+VERIFICATION SUCCESSFUL
+[CBMC 3/4] harness_relocate_ptr...
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux
+** 0 of 819 failed (1 iterations)
+VERIFICATION SUCCESSFUL
+[CBMC 4/4] harness_relocate_buffer...
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit x86_64 linux
+** 0 of 1521 failed (1 iterations)
+VERIFICATION SUCCESSFUL
+All 4 CBMC harnesses for src/bundler.c verified (0 memory/bounds/overflow violations).
+
+bash proofs/check_proofs.sh
+Lean default kernel accepts the solution
+checked 1722 declarations
+All 15 BundleModel formal theorems verified (zero sorry, standard axioms only).
+
+[priv] manifest: 55625 regions
+[BUNDLER] mode=priv regions=55625 (included=55625 excluded=0) bundle=7498.28 MiB
+[BUNDLER] DONE mode=priv in 46.65 s | self=390577235 cache=88479371 bsearch=3768150 exc_roots=0 (region_desc=0 other=0) unmatched=0
+[priv] hashing bundle.bin and bundled_incr...
+OK: bundle-priv verified (priv, 55625 regions, deps=55625, unmatched=0)
+
+[exp] manifest: 40253 regions
+[BUNDLER] mode=exp regions=40253 (included=18595 excluded=21658) bundle=2449.00 MiB
+[BUNDLER] DONE mode=exp in 16.95 s | self=154167563 cache=1766413 bsearch=2674873 exc_roots=20960 (region_desc=20960 other=0) unmatched=0
+[exp] hashing bundle.bin and bundled_incr...
+OK: bundle-exp verified (exp, 18595 regions, deps=40253, unmatched=0)

@@ -1,0 +1,151 @@
+{
+  "single": [
+    {
+      "label": "stock Profile",
+      "rc": [
+        0,
+        0
+      ],
+      "real_ms": 3395.9,
+      "user_ms": 2385.0,
+      "sys_ms": 970.0,
+      "max_rss_mib": 6751.6,
+      "footprint_mib": 0.0,
+      "sample_timing": null
+    },
+    {
+      "label": "stock Simple",
+      "rc": [
+        0,
+        0
+      ],
+      "real_ms": 2783.6,
+      "user_ms": 1860.0,
+      "sys_ms": 870.0,
+      "max_rss_mib": 6743.8,
+      "footprint_mib": 0.0,
+      "sample_timing": null
+    },
+    {
+      "label": "compact-priv Profile",
+      "rc": [
+        0,
+        0,
+        0
+      ],
+      "real_ms": 157.5,
+      "user_ms": 110.0,
+      "sys_ms": 60.0,
+      "max_rss_mib": 797.8,
+      "footprint_mib": 797.6,
+      "sample_timing": "[COMPACT-TIMING] rc=0 map_ms=0.005099 incr_ms=13.111233 init_ms=55.186531 elab_ms=38.447651 total_ms=117.240144"
+    },
+    {
+      "label": "compact-priv Simple",
+      "rc": [
+        0,
+        0,
+        0
+      ],
+      "real_ms": 130.9,
+      "user_ms": 70.0,
+      "sys_ms": 60.0,
+      "max_rss_mib": 665.3,
+      "footprint_mib": 663.9,
+      "sample_timing": "[COMPACT-TIMING] rc=0 map_ms=0.006101 incr_ms=13.213736 init_ms=106.257878 elab_ms=9.357469 total_ms=142.792249"
+    },
+    {
+      "label": "compact-exp module",
+      "rc": [
+        0,
+        0,
+        0
+      ],
+      "real_ms": 181.7,
+      "user_ms": 110.0,
+      "sys_ms": 70.0,
+      "max_rss_mib": 682.6,
+      "footprint_mib": 683.2,
+      "sample_timing": "[COMPACT-TIMING] rc=0 map_ms=0.005240 incr_ms=12.884356 init_ms=45.539246 elab_ms=36.350906 total_ms=102.735088"
+    }
+  ],
+  "parallel8": [
+    {
+      "label": "priv 8x Profile",
+      "wall_ms": 204.5,
+      "rcs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_rss_mib": 776.1,
+      "median_fp_mib": 0.0
+    },
+    {
+      "label": "priv 8x distinct",
+      "wall_ms": 225.7,
+      "rcs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_rss_mib": 703.9,
+      "median_fp_mib": 0.0
+    },
+    {
+      "label": "exp 8x module",
+      "wall_ms": 221.8,
+      "rcs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_rss_mib": 675.6,
+      "median_fp_mib": 0.0
+    }
+  ],
+  "fork8": [
+    {
+      "label": "fork-priv 8x Profile",
+      "ready_ms": 306.9,
+      "parent": "parent ready: rss=517.0 MiB footprint=514.7 MiB",
+      "wall_ms": 190.2,
+      "median_child_rss_mib": 489.8,
+      "median_child_fp_mib": 102.2,
+      "nonzero_rcs": 0
+    },
+    {
+      "label": "fork-priv 8x distinct",
+      "ready_ms": 334.2,
+      "parent": "parent ready: rss=516.9 MiB footprint=514.6 MiB",
+      "wall_ms": 134.6,
+      "median_child_rss_mib": 400.9,
+      "median_child_fp_mib": 156.7,
+      "nonzero_rcs": 0
+    },
+    {
+      "label": "fork-exp 8x module",
+      "ready_ms": 289.6,
+      "parent": "parent ready: rss=502.8 MiB footprint=500.5 MiB",
+      "wall_ms": 57.7,
+      "median_child_rss_mib": 380.7,
+      "median_child_fp_mib": 50.9,
+      "nonzero_rcs": 0
+    }
+  ]
+}

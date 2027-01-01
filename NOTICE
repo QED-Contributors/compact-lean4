@@ -1,0 +1,20 @@
+compact-lean4
+Copyright 2026-2027 QED Contributors
+
+compact-lean4 source code, build scripts, tests, and Lean 4 formal proofs
+are licensed under the Apache License, Version 2.0 (Apache-2.0). See LICENSE.
+
+Built by QED Contributors.
+
+Third-party projects
+--------------------
+
+This project does not modify or redistribute Lean 4 or Mathlib binaries.
+When built and run locally, it links against and consumes user-installed
+copies of:
+
+- Lean 4 (v4.36.0) — Apache-2.0
+  https://github.com/leanprover/lean4/blob/v4.36.0/LICENSE
+
+- Mathlib 4 (fc4f59e577feb1a4956671bc04ac18aaaf8cd842) — Apache-2.0
+  https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/LICENSE

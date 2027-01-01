@@ -1,0 +1,48 @@
+[
+  {
+    "role": "server",
+    "processes": 1,
+    "sum_mib": {
+      "Pss": 92.41,
+      "Private_Dirty": 53.38,
+      "Pss_Anon": 53.38,
+      "Pss_File": 39.02,
+      "VmPTE": 0.48
+    },
+    "first_worker_vmas": 82,
+    "data_vmas": 0,
+    "mappings": {
+      ".olean": 0,
+      ".olean.private": 0,
+      ".olean.server": 0,
+      ".ir": 0,
+      ".ir.sig": 0,
+      "bundle.bin": 0,
+      "bundled_incr": 0,
+      "header.incr": 0
+    }
+  },
+  {
+    "role": "worker",
+    "processes": 1,
+    "sum_mib": {
+      "Pss": 6725.47,
+      "Private_Dirty": 303.82,
+      "Pss_Anon": 303.82,
+      "Pss_File": 6421.65,
+      "VmPTE": 185.73
+    },
+    "first_worker_vmas": 55728,
+    "data_vmas": 55625,
+    "mappings": {
+      ".olean": 11125,
+      ".olean.private": 11125,
+      ".olean.server": 11125,
+      ".ir": 11125,
+      ".ir.sig": 11125,
+      "bundle.bin": 0,
+      "bundled_incr": 0,
+      "header.incr": 0
+    }
+  }
+]

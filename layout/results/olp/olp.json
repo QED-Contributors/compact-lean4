@@ -1,0 +1,44 @@
+{
+  "codec_sha256": "91210259fdd933272d87a6543d7f93ec811944658bb0c3d4218f400b35a51a99",
+  "frame_bytes": 262144,
+  "L3r": {
+    "raw_bytes": 52625408,
+    "encoded_bytes": 42506064,
+    "words32": 2735404,
+    "direct_zstd": 15021595,
+    "olp_zstd": 14598219,
+    "frames": 201,
+    "sha256": "2df07bfd56b66f79d0e84672a9e0bfc6eebaa6a758d20fa814c0c4f590efa313",
+    "decode_ms": 111.407
+  },
+  "D1": {
+    "raw_bytes": 47546368,
+    "encoded_bytes": 37347664,
+    "words32": 2735404,
+    "direct_zstd": 14027181,
+    "olp_zstd": 13860825,
+    "frames": 182,
+    "sha256": "25d559ca6b548b3a98c726dd203bbadef3ea0ed476b39f5626451423032f9289",
+    "decode_ms": 99.713
+  },
+  "D2": {
+    "raw_bytes": 56754176,
+    "encoded_bytes": 43907884,
+    "words32": 3433269,
+    "direct_zstd": 16911173,
+    "olp_zstd": 16524202,
+    "frames": 217,
+    "sha256": "0c0046d5576356bf11f09fba6245c9b29a2a89817a85ad3a0ff3a57570a87769",
+    "decode_ms": 115.731
+  },
+  "D3": {
+    "raw_bytes": 49119232,
+    "encoded_bytes": 38576700,
+    "words32": 2827505,
+    "direct_zstd": 14534308,
+    "olp_zstd": 14335219,
+    "frames": 188,
+    "sha256": "b554bd5e8087df9118e5a249ce6bee68c3e8beb8bd96ad9e7e6d6066a1091dbc",
+    "decode_ms": 98.784
+  }
+}

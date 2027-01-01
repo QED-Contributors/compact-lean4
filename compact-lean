@@ -1,0 +1,207 @@
+#!/bin/bash
+# Safe CLI wrapper for compact-lean4.
+# Transparently falls back to stock `lean` on unsupported options, stale or
+# missing bundles (including transitive dependency changes), header mismatch (125),
+# VA conflicts (75), or loader errors (74).
+set -eu
+
+# Preserve exact caller arguments before any shift/parsing for lossless fallback.
+all_args=("$@")
+
+# Resolve symlinks on this wrapper so installing via /usr/local/bin/compact-lean works.
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do
+    dir="$(cd "$(dirname "$src")" && pwd)"
+    src="$(readlink "$src")"
+    case "$src" in
+        /*) ;;
+        *) src="$dir/$src" ;;
+    esac
+done
+SCRIPT_DIR="$(cd "$(dirname "$src")" && pwd)"
+
+mode_override="${COMPACT_MODE:-}"
+extra_flags=()
+file=""
+output=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --verbose|--no-init)
+            extra_flags+=("$1")
+            shift
+            ;;
+        -o)
+            [ $# -ge 2 ] || exec lean "${all_args[@]}"
+            output="$2"
+            shift 2
+            ;;
+        --*)
+            exec lean "${all_args[@]}"
+            ;;
+        -*)
+            exec lean "${all_args[@]}"
+            ;;
+        *)
+            if [ -z "$file" ]; then
+                file="$1"
+                shift
+            else
+                exec lean "${all_args[@]}"
+            fi
+            ;;
+    esac
+done
+
+if [ -z "$file" ] || [ ! -f "$file" ]; then
+    exec lean "${all_args[@]}"
+fi
+case "$file" in
+    *.lean) ;;
+    *) exec lean "${all_args[@]}" ;;
+esac
+
+# Validate explicit COMPACT_MODE strictly to prevent path traversal outside .build/bundle-{priv,exp}.
+if [ -n "$mode_override" ]; then
+    case "$mode_override" in
+        priv|exp) mode="$mode_override" ;;
+        *) exec lean "${all_args[@]}" ;;
+    esac
+else
+    # Detect `module` header skipping whitespace, line comments (--), and nested block comments (/- ... -/).
+    mode="$(python3 - "$file" <<'PY'
+import sys
+p = sys.argv[1]
+text = open(p, "r", encoding="utf-8", errors="replace").read()
+i, n = 0, len(text)
+while i < n:
+    if text[i].isspace():
+        i += 1
+    elif text.startswith("--", i):
+        j = text.find("\n", i + 2)
+        i = n if j < 0 else j + 1
+    elif text.startswith("/-", i):
+        depth, i = 1, i + 2
+        while i < n and depth > 0:
+            if text.startswith("/-", i):
+                depth += 1
+                i += 2
+            elif text.startswith("-/", i):
+                depth -= 1
+                i += 2
+            else:
+                i += 1
+    else:
+        j = i
+        while j < n and not text[j].isspace():
+            j += 1
+        print("exp" if text[i:j] == "module" else "priv")
+        break
+else:
+    print("priv")
+PY
+)"
+fi
+
+bundle_link="$SCRIPT_DIR/.build/bundle-$mode"
+bin="$SCRIPT_DIR/.build/compact-lean-bin"
+
+if [ ! -x "$bin" ] || [ ! -d "$bundle_link" ]; then
+    exec lean "${all_args[@]}"
+fi
+
+# Pin the physical generation directory ONCE so concurrent atomic bundle swaps
+# can never mix files from two generations during a single invocation.
+bundle_dir="$(cd "$bundle_link" 2>/dev/null && pwd -P)" || exec lean "${all_args[@]}"
+meta="$bundle_dir/bundle.json"
+
+if [ ! -s "$meta" ] || [ ! -s "$bundle_dir/bundle.bin" ] || [ ! -s "$bundle_dir/bundled_incr" ]; then
+    exec lean "${all_args[@]}"
+fi
+
+# Snapshot caller's environment before sourcing env.sh so we never silently
+# override a caller's custom LEAN_PATH, LEAN_SYSROOT, or active `lean` toolchain.
+caller_lean_path="${LEAN_PATH:-}"
+caller_lean_sysroot="${LEAN_SYSROOT:-}"
+caller_lean_bin="$(command -v lean 2>/dev/null || true)"
+caller_lean_hash=""
+if [ -n "$caller_lean_bin" ] && [ -x "$caller_lean_bin" ]; then
+    caller_lean_hash="$("$caller_lean_bin" --githash 2>/dev/null || true)"
+fi
+
+# Run env.sh and compact-lean-bin in a subshell so caller PATH/LEAN_SYSROOT/LEAN_PATH
+# stay untouched if we fall back to stock `lean`.
+status=0
+(
+    export COMPACT_LEAN_HOME="$SCRIPT_DIR"
+    # shellcheck source=env.sh
+    source "$SCRIPT_DIR/env.sh" || exit 74
+
+    if [ "$bin" -nt "$meta" ] || [ "$L/bin/lean" -nt "$meta" ] || [ "$M/.lake/build/lib/lean/Mathlib.olean" -nt "$meta" ] \
+       || [ "$bundle_dir/bundle.bin" -nt "$meta" ] || [ "$bundle_dir/bundled_incr" -nt "$meta" ]; then
+        exit 74
+    fi
+
+    # Confirm:
+    # 1. Caller's LEAN_PATH / LEAN_SYSROOT / active `lean` (if set) match the bundle.
+    # 2. Bundle metadata matches Lean githash, exact bundle sizes, lake-manifest.json,
+    #    LEAN_PATH, root package .oleans, and all transitive dependency directories (~8 ms).
+    # Set COMPACT_STRICT_DEPS=1 to also stat every individual file in deps.tsv.
+    actual_hash="$("$L/bin/lean" --githash 2>/dev/null || true)"
+    strict_deps="${COMPACT_STRICT_DEPS:-0}"
+    python3 - "$SCRIPT_DIR" "$bundle_dir" "$meta" "$bundle_dir/bundle.bin" "$bundle_dir/bundled_incr" "$actual_hash" "$L/bin/lean" "$M" "$LEAN_PATH" "$strict_deps" "$caller_lean_path" "$caller_lean_sysroot" "$caller_lean_hash" <<'PY' || exit 74
+import json, os, sys
+from pathlib import Path
+(script_dir, bdir_s, meta_p, b_p, i_p, ghash, lean_bin_s, mathlib_s,
+ lean_path, strict_s, caller_lp, caller_sysroot, caller_hash) = sys.argv[1:14]
+sys.path.insert(0, script_dir)
+import build_bundle as bb
+
+m = json.load(open(meta_p, "r", encoding="utf-8"))
+if m.get("lean_githash") != ghash:
+    raise SystemExit(1)
+if os.path.getsize(b_p) != int(m["bundle_size"]) or os.path.getsize(i_p) != int(m["incr_size"]):
+    raise SystemExit(1)
+if bb.check_caller_env(
+    m,
+    caller_lean_path=caller_lp,
+    caller_lean_sysroot=caller_sysroot,
+    caller_lean_hash=caller_hash,
+):
+    raise SystemExit(1)
+errs = bb.check_transitive_deps_fast(
+    Path(bdir_s),
+    m,
+    lean_path=lean_path,
+    mathlib_root=Path(mathlib_s),
+    lean_bin=Path(lean_bin_s),
+    lean_hash=ghash,
+)
+if errs:
+    raise SystemExit(1)
+if strict_s == "1":
+    if bb.check_transitive_deps_strict(Path(bdir_s), m, verify_content=False):
+        raise SystemExit(1)
+elif strict_s == "sha256":
+    if bb.check_transitive_deps_strict(Path(bdir_s), m, verify_content=True):
+        raise SystemExit(1)
+PY
+
+    cmd=("$bin" --bundle-dir "$bundle_dir")
+    if [ ${#extra_flags[@]} -gt 0 ]; then
+        cmd+=("${extra_flags[@]}")
+    fi
+    if [ -n "$output" ]; then
+        cmd+=(-o "$output")
+    fi
+    cmd+=("$file")
+    COMPACT_QUIET=1 exec "${cmd[@]}"
+) || status=$?
+case "$status" in
+    74|75|125)
+        exec lean "${all_args[@]}"
+        ;;
+    *)
+        exit "$status"
+        ;;
+esac

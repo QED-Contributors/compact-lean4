@@ -1,0 +1,41 @@
+{
+  "corpus": {
+    "total": 30,
+    "verdict_match": 30,
+    "exact_msg_match": 30,
+    "mismatches": []
+  },
+  "olean_and_export": {
+    "Corpus.lean": {
+      "sha256": "51cf956397d61bec4603c8d29e58a2273901e980ea31165eef1b6f0abacced27",
+      "bytes": 369416,
+      "identical": true
+    },
+    "Overlay.lean": {
+      "sha256": "48de95689f9fb0f4f886915f78ab06399ec4c7a762706ddf88512293441eaae9",
+      "bytes": 142208,
+      "identical": true
+    },
+    "kernel_replay": {
+      "theorems": 30,
+      "ndjson_bytes": 73698038,
+      "declarations_checked": 16460,
+      "leanchecker": "ok",
+      "lean4lean": "ok"
+    }
+  },
+  "fallback": {
+    "non_mathlib_fallback": "ok"
+  },
+  "fork": {
+    "codes": [
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "overlay_sha256": "48de95689f9fb0f4f886915f78ab06399ec4c7a762706ddf88512293441eaae9",
+    "isolation": "ok"
+  }
+}
