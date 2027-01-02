@@ -867,12 +867,6 @@ int main(int argc, char **argv) {
         unlink(tmp_bundle);
         return 6;
     }
-    if (rename(tmp_bundle, out_bundle_path) != 0) {
-        perror("rename out_bundle");
-        unlink(tmp_bundle);
-        return 4;
-    }
-
     char tmp_incr[4096];
     int tin = snprintf(tmp_incr, sizeof(tmp_incr), "%s.part", out_incr_path);
     if (tin <= 0 || (size_t)tin >= sizeof(tmp_incr)) {
@@ -885,18 +879,19 @@ int main(int argc, char **argv) {
     write_all(oifd, buf, (size_t)incr_sz);
     if (fsync(oifd) < 0) { perror("fsync out_incr"); close(oifd); unlink(tmp_incr); unlink(tmp_bundle); return 4; }
     if (close(oifd) < 0) { perror("close out_incr"); unlink(tmp_incr); unlink(tmp_bundle); return 4; }
-    if (rename(tmp_incr, out_incr_path) != 0) { perror("rename out_incr"); unlink(tmp_incr); return 4; }
 
     char tmp_meta[4096];
     int tmn = snprintf(tmp_meta, sizeof(tmp_meta), "%s.part", out_meta_path);
     if (tmn <= 0 || (size_t)tmn >= sizeof(tmp_meta)) {
         fprintf(stderr, "[FATAL] out_meta path too long\n");
+        unlink(tmp_incr);
+        unlink(tmp_bundle);
         return 2;
     }
     int mfd = open(tmp_meta, O_CREAT | O_TRUNC | O_WRONLY | O_NOFOLLOW, 0644);
-    if (mfd < 0) { perror("open out_meta"); return 2; }
+    if (mfd < 0) { perror("open out_meta"); unlink(tmp_incr); unlink(tmp_bundle); return 2; }
     FILE *meta = fdopen(mfd, "w");
-    if (!meta) { perror("fdopen out_meta"); close(mfd); unlink(tmp_meta); return 2; }
+    if (!meta) { perror("fdopen out_meta"); close(mfd); unlink(tmp_meta); unlink(tmp_incr); unlink(tmp_bundle); return 2; }
     fprintf(meta,
         "{\n"
         "  \"format\": \"compact-lean4-bundle/1\",\n"
@@ -924,11 +919,30 @@ int main(int argc, char **argv) {
     if (fflush(meta) != 0 || fsync(fileno(meta)) != 0 || fclose(meta) != 0) {
         perror("close out_meta");
         unlink(tmp_meta);
+        unlink(tmp_incr);
+        unlink(tmp_bundle);
+        return 4;
+    }
+
+    if (rename(tmp_bundle, out_bundle_path) != 0) {
+        perror("rename out_bundle");
+        unlink(tmp_meta);
+        unlink(tmp_incr);
+        unlink(tmp_bundle);
+        return 4;
+    }
+    if (rename(tmp_incr, out_incr_path) != 0) {
+        perror("rename out_incr");
+        unlink(tmp_meta);
+        unlink(tmp_incr);
+        unlink(out_bundle_path);
         return 4;
     }
     if (rename(tmp_meta, out_meta_path) != 0) {
         perror("rename out_meta");
         unlink(tmp_meta);
+        unlink(out_incr_path);
+        unlink(out_bundle_path);
         return 4;
     }
 

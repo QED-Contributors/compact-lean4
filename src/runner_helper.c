@@ -150,7 +150,15 @@ static int probe_range_free(uint64_t base, uint64_t len) {
     return ok;
 }
 
+static void close_lock_fd(void) {
+    if (g_pm.lock_fd >= 0) {
+        close(g_pm.lock_fd);
+        g_pm.lock_fd = -1;
+    }
+}
+
 static void maybe_retry_exec(char **argv) {
+    close_lock_fd();
     const char *v = getenv("COMPACT_RETRY");
     int retry = v ? atoi(v) : 0;
     if (retry >= 0 && retry < 5) {
@@ -230,7 +238,7 @@ int compact_premap_early(int argc, char **argv) {
      * garbage collection never removes this generation while we open and map it. */
     char lock_path[4096];
     if (join_path(lock_path, sizeof(lock_path), g_pm.bundle_dir, ".lock")) {
-        int lfd = open(lock_path, O_RDONLY);
+        int lfd = open(lock_path, O_RDONLY | O_CLOEXEC);
         if (lfd >= 0) {
             if (flock(lfd, LOCK_SH | LOCK_NB) == 0) {
                 g_pm.lock_fd = lfd;
@@ -245,6 +253,7 @@ int compact_premap_early(int argc, char **argv) {
     char *meta = read_file_bounded(g_pm.meta_path, MAX_META_BYTES);
     if (!meta) {
         if (!getenv("COMPACT_QUIET")) fprintf(stderr, "compact-lean: missing or oversized %s\n", g_pm.meta_path);
+        close_lock_fd();
         return 74;
     }
     int meta_ok = (
@@ -262,27 +271,32 @@ int compact_premap_early(int argc, char **argv) {
     free(meta);
     if (!meta_ok) {
         if (!getenv("COMPACT_QUIET")) fprintf(stderr, "compact-lean: invalid metadata in %s\n", g_pm.meta_path);
+        close_lock_fd();
         return 74;
     }
 
     if (!check_olean_v3_header(g_pm.incr_path, g_pm.incr_size, g_pm.incr_base)) {
         if (!getenv("COMPACT_QUIET")) fprintf(stderr, "compact-lean: invalid bundled_incr header\n");
+        close_lock_fd();
         return 74;
     }
     if (!check_olean_header_mode(g_pm.bundle_path, g_pm.bundle_size, g_pm.bundle_base, 1)) {
         if (!getenv("COMPACT_QUIET")) fprintf(stderr, "compact-lean: invalid bundle.bin header\n");
+        close_lock_fd();
         return 74;
     }
 
     int bfd = open(g_pm.bundle_path, O_RDONLY);
     if (bfd < 0) {
         if (!getenv("COMPACT_QUIET")) fprintf(stderr, "compact-lean: cannot open %s\n", g_pm.bundle_path);
+        close_lock_fd();
         return 74;
     }
     struct stat bst;
     if (fstat(bfd, &bst) < 0 || !S_ISREG(bst.st_mode) || (uint64_t)bst.st_size != g_pm.bundle_size) {
         if (!getenv("COMPACT_QUIET")) fprintf(stderr, "compact-lean: bundle size mismatch\n");
         close(bfd);
+        close_lock_fd();
         return 74;
     }
 
@@ -294,6 +308,7 @@ int compact_premap_early(int argc, char **argv) {
                 g_pm.bundle_base, strerror(errno));
         }
         maybe_retry_exec(argv);
+        close_lock_fd();
         return 75;
     }
 
@@ -304,6 +319,7 @@ int compact_premap_early(int argc, char **argv) {
         }
         munmap(addr, (size_t)g_pm.bundle_size);
         maybe_retry_exec(argv);
+        close_lock_fd();
         return 75;
     }
 
